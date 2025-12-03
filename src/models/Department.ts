@@ -1,0 +1,23 @@
+import mongoose, { Schema, Model, Document } from "mongoose";
+
+export interface IDepartment extends Document {
+  title: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+const departmentSchema = new Schema<IDepartment>(
+  {
+    title: {
+      type: String,
+      required: true,
+    },
+  },
+  { timestamps: true },
+);
+
+const ContactUs: Model<IDepartment> =
+  mongoose.models.Department ||
+  mongoose.model<IDepartment>("Department", departmentSchema);
+
+export default ContactUs;
