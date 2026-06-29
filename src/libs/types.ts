@@ -1241,3 +1241,8 @@ export interface IOtherSellersModal {
 export interface IComparisonDelete {
   productId: string;
 }
+
+export interface IAddToBasketBtn {
+  productId: string;
+  sellerId: string;
+}
