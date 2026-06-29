@@ -1,10 +1,11 @@
-"use client"
+"use client";
 import { IProduct } from "@/libs/types";
 import { formattedPrice, getCheapestPrice } from "@/utils/helper";
 import Image from "next/image";
 import Link from "next/link";
 import { HiOutlineShoppingBag } from "react-icons/hi2";
 import CompareButton from "./CompareButton";
+import AddToBasketBtn from "./AddToBasketBtn";
 
 function ProductBox({
   name,
@@ -14,7 +15,8 @@ function ProductBox({
   _id,
   isInComparison,
 }: IProduct) {
-  const { finalPrice, lowestPrice, discount } = getCheapestPrice(sellers);
+  const { finalPrice, lowestPrice, discount, seller } =
+    getCheapestPrice(sellers);
 
   return (
     <div className="bg-white space-y-3 rounded-3xl overflow-hidden p-4">
@@ -57,9 +59,7 @@ function ProductBox({
       </div>
 
       <div className="flex items-center justify-center gap-x-3 mt-4">
-        <div className="bg-yellow-500 p-2 text-white rounded-lg md:cursor-pointer">
-          <HiOutlineShoppingBag className="text-2xl" />
-        </div>
+        <AddToBasketBtn productId={_id} sellerId={seller._id} />
 
         <CompareButton productId={_id} isInComparison={isInComparison} />
       </div>
