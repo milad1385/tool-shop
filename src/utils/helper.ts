@@ -237,7 +237,12 @@ export const getMemberDuration = (createdAt: string | Date) => {
 
 export const getCheapestPrice = (
   sellers,
-): { lowestPrice: number; finalPrice: number; discount: number } => {
+): {
+  lowestPrice: number;
+  finalPrice: number;
+  discount: number;
+  seller: any;
+} => {
   const sellersWithFinalPrice = sellers.map((seller) => {
     const discount = seller.discount || 0;
 
@@ -259,7 +264,7 @@ export const getCheapestPrice = (
   const finalPrice = cheapestSeller?.finalPrice ?? 0;
   const discount = cheapestSeller?.discount ?? 0;
 
-  return { lowestPrice, finalPrice, discount };
+  return { lowestPrice, finalPrice, discount, seller: cheapestSeller.seller };
 };
 
 export const roleNames: Record<UserRoleEnums, string> = {
