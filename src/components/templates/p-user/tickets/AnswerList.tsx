@@ -2,16 +2,27 @@ import React from "react";
 import AnswerBox from "./AnswerBox";
 import SendAnswerToTicket from "./SendAnswerToTicket";
 
-function AnswerList() {
+function AnswerList({ messages }) {
   return (
     <>
       <div className="space-y-4">
-        <AnswerBox isFromUserPanel={true} />
-        <AnswerBox />
-        <AnswerBox />
-        <AnswerBox />
+        <AnswerBox
+          body={messages.message}
+          creator={messages.creator.fullname}
+          createdAt={messages.createdAt}
+          isFromUserPanel={true}
+        />
+        {messages?.replies?.map((reply) => (
+          <AnswerBox
+            body={reply.message}
+            creator={reply.answerBy.fullname}
+            createdAt={reply.createdAt}
+            isFromUserPanel={!reply.isAdmin ? true : false}
+            key={reply._id}
+          />
+        ))}
       </div>
-      <SendAnswerToTicket />
+      <SendAnswerToTicket isAdmin={false} ticketId={messages._id} />
     </>
   );
 }
