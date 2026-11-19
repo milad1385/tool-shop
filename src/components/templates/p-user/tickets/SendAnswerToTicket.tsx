@@ -1,24 +1,47 @@
 "use client";
 import Input from "@/components/ui/Input";
+import { createReply } from "@/libs/actions/ticket.actions";
+import { ISendAnswerToTicket } from "@/libs/types";
 import {
   AnswerTicketType,
   sendAnswerToTicketSchema,
 } from "@/validators/frontend/tickets/ticket.validator";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 import { useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 
-function SendAnswerToTicket() {
+function SendAnswerToTicket({ ticketId, isAdmin }: ISendAnswerToTicket) {
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(sendAnswerToTicketSchema),
   });
 
+  const [isPending, startTransition] = useTransition();
+  const router = useRouter();
+
   const sendTicketAnswer = async (data: AnswerTicketType) => {
-    // codes
-    console.log(data);
+    const formData = new FormData();
+    formData.append("message", data.content);
+    formData.append("ticket", ticketId);
+    formData.append("isAdmin", JSON.stringify(isAdmin));
+
+    startTransition(async () => {
+      const result = await createReply(formData);
+
+      if (result.success) {
+        toast.success(result.message);
+        reset();
+        router.push("/p-user/tickets");
+      } else {
+        toast.error(result.message);
+      }
+    });
   };
   return (
     <form
@@ -31,6 +54,7 @@ function SendAnswerToTicket() {
         errors={errors}
         label="متن پاسخ تیکت"
         name="content"
+        disable={isPending}
         type="textarea"
         placeholder="متن پاسخ خود را بنویسید ..."
       />
