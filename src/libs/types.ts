@@ -1276,3 +1276,8 @@ export interface ITicket {
 export interface ITicketList {
   tickets: ITicket[];
 }
+
+export interface ISendAnswerToTicket {
+  ticketId: string;
+  isAdmin: boolean;
+}
