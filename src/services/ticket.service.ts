@@ -76,15 +76,28 @@ export const getTicketDetails = async (ticketId: string) => {
 
     const session = await auth();
 
-    if (!session) {
+    if (!session.user) {
       redirect("/auth/login");
     }
 
-    const ticketDetails = await ReplyTicket.find({ ticket: ticketId })
-      .populate("answerBy")
-      .populate("ticket");
+    const ticket = await Ticket.findOne(
+      { _id: ticketId },
+      "title message creator status",
+    )
+      .populate("department", "title")
+      .populate("creator", "fullname username")
+      .lean();
 
-    return normalizeData(ticketDetails);
+    const ticketReplies = await ReplyTicket.find({ ticket: ticketId })
+      .populate("answerBy", "fullname username")
+      .lean();
+
+    let finalData = {
+      ...ticket,
+      replies: ticketReplies,
+    };
+
+    return normalizeData(finalData);
   } catch (error) {
     throw new Error(error?.message);
   }
