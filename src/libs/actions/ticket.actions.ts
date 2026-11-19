@@ -11,7 +11,6 @@ import {
 } from "@/validators/backend/ticket.validator";
 import { revalidatePath } from "next/cache";
 import { IActionState } from "../types";
-import { checkAdminAccess } from "./admin.actions";
 
 export async function createTicket(formData: FormData): Promise<IActionState> {
   try {
@@ -90,8 +89,9 @@ export async function createReply(formData: FormData): Promise<IActionState> {
       return { success: false, message: "تیکت یافت نشد" };
     }
 
-    const adminCheck = await checkAdminAccess();
-    const isAdmin = adminCheck.success;
+    const isAdminStatus = formData.get("isAdmin");
+
+    const isAdmin = isAdminStatus === "false" ? false : true;
     const isCreator =
       ticket.creator.toString() === currentUser.user.id.toString();
 
