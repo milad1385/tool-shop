@@ -1,8 +1,11 @@
 import { auth } from "@/auth";
 import connectToDB from "@/configs/db";
 import { IGetUserTicketsStats, ITicket } from "@/libs/types";
+import ReplyTicket from "@/models/ReplyTicket";
 import Ticket from "@/models/Ticket";
 import { normalizeData } from "@/utils/helper";
+import { isValidObjectId } from "mongoose";
+import { redirect } from "next/navigation";
 
 export const getUserTicketStats = async (): Promise<IGetUserTicketsStats> => {
   try {
@@ -58,6 +61,30 @@ export const getUserTickets = async (
     );
 
     return normalizeData(tickets);
+  } catch (error) {
+    throw new Error(error?.message);
+  }
+};
+
+export const getTicketDetails = async (ticketId: string) => {
+  try {
+    if (!isValidObjectId(ticketId)) {
+      return false;
+    }
+
+    await connectToDB();
+
+    const session = await auth();
+
+    if (!session) {
+      redirect("/auth/login");
+    }
+
+    const ticketDetails = await ReplyTicket.find({ ticket: ticketId })
+      .populate("answerBy")
+      .populate("ticket");
+
+    return normalizeData(ticketDetails);
   } catch (error) {
     throw new Error(error?.message);
   }
