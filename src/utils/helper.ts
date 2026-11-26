@@ -356,3 +356,7 @@ export const findCheapestPriceBTWSellers = (sellers) => {
 
   return cheapestSeller;
 };
+
+export const getFinalPrice = (price: number, discount: number = 0) => {
+  return price - (price * discount) / 100;
+};
