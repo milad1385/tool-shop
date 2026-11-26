@@ -1237,3 +1237,7 @@ export interface IOtherSellersModal {
   productId?: string;
   slug?: string;
 }
+
+export interface IComparisonDelete {
+  productId: string;
+}
