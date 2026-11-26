@@ -1,19 +1,11 @@
 import Breadcrumb from "@/components/modules/main/Breadcrumb";
 import Container from "@/components/modules/main/Container";
-import Pagination from "@/components/modules/main/Pagination";
-import PaginationFallback from "@/components/modules/main/PaginationFallback";
 import ComparisonBox from "@/components/templates/comparison/ComparisonBox";
-import { Suspense } from "react";
+import { getComparison } from "@/services/comparison.service";
 
-function page() {
-  const products = [
-    { id: 1 },
-    { id: 2 },
-    { id: 3 },
-    { id: 4 },
-    { id: 5 },
-    { id: 6 },
-  ];
+async function page() {
+  const comparison = await getComparison();
+
   return (
     <Container>
       <Breadcrumb
@@ -23,17 +15,11 @@ function page() {
         ]}
       />
 
-      <Suspense fallback={<div>در حال بارگیری....</div>}>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 bg-white rounded-3xl p-4">
-          {products.map((product) => (
-            <ComparisonBox key={product.id} />
-          ))}
-        </div>
-      </Suspense>
-
-      <Suspense fallback={<PaginationFallback/>}>
-        <Pagination count={3} />
-      </Suspense>
+      <div className="grid grid-cols-1 md:grid-cols-2  gap-8 bg-white rounded-3xl p-4">
+        {comparison.map((product) => (
+          <ComparisonBox {...product} key={product._id} />
+        ))}
+      </div>
     </Container>
   );
 }
