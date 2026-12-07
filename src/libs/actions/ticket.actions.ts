@@ -62,3 +62,78 @@ export async function createTicket(formData: FormData): Promise<IActionState> {
   }
 }
 
+export async function createReply(formData: FormData): Promise<IActionState> {
+  try {
+    await connectDB();
+
+    const currentUser = await auth();
+    if (!currentUser) {
+      return { success: false, message: "ابتدا وارد حساب خود شوید" };
+    }
+
+    const parsed = createReplySchema.safeParse({
+      ticket: formData.get("ticket"),
+      message: formData.get("message"),
+    });
+
+    if (!parsed.success) {
+      return {
+        success: false,
+        message: parsed.error.issues[0]?.message ?? "اطلاعات نامعتبر است",
+      };
+    }
+
+    const { ticket: ticketId, message } = parsed.data;
+
+    const ticket = await Ticket.findById(ticketId);
+    if (!ticket) {
+      return { success: false, message: "تیکت یافت نشد" };
+    }
+
+    const adminCheck = await checkAdminAccess();
+    const isAdmin = adminCheck.success;
+    const isCreator =
+      ticket.creator.toString() === currentUser.user.id.toString();
+
+    if (!isAdmin && !isCreator) {
+      return { success: false, message: "دسترسی به این تیکت ندارید" };
+    }
+
+    if (ticket.status === "closed") {
+      return { success: false, message: "این تیکت بسته شده است" };
+    }
+
+    await ReplyTicket.create({
+      ticket: ticketId,
+      message,
+      answerBy: currentUser.user.id,
+      isAdmin,
+    });
+
+    await Ticket.updateOne(
+      { _id: ticketId },
+      {
+        $inc: { replyCount: 1 },
+        $set: {
+          lastReplyAt: new Date(),
+          ...(isAdmin
+            ? { status: "answered" }
+            : ticket.status === "answered"
+              ? { status: "in_progress" }
+              : {}),
+        },
+      },
+    );
+
+    revalidatePath(`/p-user/tickets/${ticketId}`);
+    revalidatePath("/tickets");
+    revalidatePath("/admin/tickets");
+    revalidatePath(`/p-admin/tickets/${ticketId}`);
+
+    return { success: true, message: "پاسخ با موفقیت ثبت شد" };
+  } catch (error) {
+    console.error("createReply error:", error);
+    return { success: false, message: "خطا در ثبت پاسخ" };
+  }
+}
+
