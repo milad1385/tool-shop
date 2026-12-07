@@ -33,7 +33,6 @@ const ticketSchema = new Schema<ITicket>(
       type: Schema.Types.ObjectId,
       ref: "Department",
       required: true,
-      index: true,
     },
     priority: {
       type: Number,
@@ -44,14 +43,12 @@ const ticketSchema = new Schema<ITicket>(
       type: Schema.Types.ObjectId,
       ref: "User",
       required: true,
-      index: true,
     },
     status: {
       type: String,
       enum: ["open", "in_progress", "answered", "closed"],
       default: "open",
       required: true,
-      index: true,
     },
     replyCount: {
       type: Number,
