@@ -21,8 +21,8 @@ const departmentSchema = new Schema<IDepartment>(
   { timestamps: true },
 );
 
-const ContactUs: Model<IDepartment> =
+const Department: Model<IDepartment> =
   mongoose.models.Department ||
   mongoose.model<IDepartment>("Department", departmentSchema);
 
-export default ContactUs;
+export default Department;
