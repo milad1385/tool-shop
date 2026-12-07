@@ -3,39 +3,75 @@
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import SelectBox from "@/components/ui/SelectBox";
-import { departments, priority } from "@/constants/data";
+import { priority } from "@/constants/data";
+import { createTicket } from "@/libs/actions/ticket.actions";
 import {
-  newTicketSchema,
-  newTicketType,
-} from "@/validators/frontend/tickets/ticket.validator";
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useState } from "react";
+  createTicketSchema,
+  type CreateTicketFormInput,
+} from "@/validators/backend/ticket.validator";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
+import toast from "react-hot-toast";
+import { FaSpinner } from "react-icons/fa";
 
-function SendTicketForm() {
+function SendTicketForm({ departments }) {
   const [selected, setSelected] = useState(null);
+  const [isPending, startTransition] = useTransition();
+  const router = useRouter();
+
   const {
     handleSubmit,
     register,
     formState: { errors },
-  } = useForm({
-    resolver: yupResolver(newTicketSchema),
+    reset,
+  } = useForm<CreateTicketFormInput>({
+    resolver: zodResolver(createTicketSchema),
+    defaultValues: {
+      title: "",
+      message: "",
+      department: "",
+      priority: "",
+    },
   });
 
-  const sendNewTicketHandler = async (data: newTicketType) => {
-    console.log(data);
+  const sendNewTicketHandler = (data: CreateTicketFormInput) => {
+    const formData = new FormData();
+    formData.append("title", data.title);
+    formData.append("message", data.message);
+    formData.append("department", data.department);
+    formData.append("priority", String(data.priority));
+
+    startTransition(async () => {
+      const result = await createTicket(formData);
+
+      if (result.success) {
+        toast.success(result.message);
+        reset();
+        setSelected(null);
+        router.push("/p-user/tickets");
+      } else {
+        toast.error(result.message);
+      }
+    });
   };
+
+  const departmentsOption = departments.map((department) => ({
+    label: department.title,
+    value: department._id,
+  }));
 
   return (
     <form
       onSubmit={handleSubmit(sendNewTicketHandler)}
-      className=" p-[18px] mt-6 space-y-6"
+      className="p-[18px] mt-6 space-y-6"
     >
       <SelectBox
         register={register}
         errors={errors}
         name="department"
-        options={departments}
+        options={departmentsOption}
         title="دپارتمان"
         selected={selected}
         onSelected={setSelected}
@@ -53,8 +89,8 @@ function SendTicketForm() {
         register={register}
         errors={errors}
         placeholder="موضوع تیکت را وارد کنید"
-        name={"title"}
-        type={"text"}
+        name="title"
+        type="text"
         label="موضوع تیکت"
         className="text-right"
       />
@@ -63,13 +99,22 @@ function SendTicketForm() {
         register={register}
         errors={errors}
         placeholder="متن تیکت را تعریف کنید"
-        name={"body"}
-        type={"textarea"}
+        name="message"
+        type="textarea"
         label="متن تیکت"
       />
 
       <div className="flex items-center justify-end">
-        <Button className="!w-[150px]">ارسال تیکت</Button>
+        <Button
+          className="!w-[150px] !h-[48px] flex-center disabled:bg-gray-800"
+          disabled={isPending}
+        >
+          {isPending ? (
+            <FaSpinner className="animate-spin h-5 w-5" />
+          ) : (
+            "ارسال تیکت"
+          )}
+        </Button>
       </div>
     </form>
   );
