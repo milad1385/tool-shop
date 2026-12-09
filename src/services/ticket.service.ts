@@ -11,21 +11,21 @@ export const getUserTicketStats = async (): Promise<IGetUserTicketsStats> => {
       throw new Error("Please login :)");
     }
     const totalCount = await Ticket.countDocuments({
-      user: session.user.id,
+      creator: session.user.id,
     });
 
     const pendingCount = await Ticket.countDocuments({
-      user: session.user.id,
-      status: "in_progress",
+      creator: session.user.id,
+      status: { $in: ["open", "in_progress"] },
     });
 
     const answeredCount = await Ticket.countDocuments({
-      user: session.user.id,
+      creator: session.user.id,
       status: "answered",
     });
 
     const closedCount = await Ticket.countDocuments({
-      user: session.user.id,
+      creator: session.user.id,
       status: "closed",
     });
 
