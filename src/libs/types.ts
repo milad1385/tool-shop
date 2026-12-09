@@ -1066,6 +1066,12 @@ export interface IGetUserPanelStats {
   pendingCount: number;
 }
 
+export interface IGetUserTicketsStats {
+  totalCount: number;
+  answeredCount: number;
+  pendingCount: number;
+}
+
 export interface IGetProductsWithFilter {
   page?: number;
   limit?: number;
