@@ -110,24 +110,26 @@ export async function createReply(formData: FormData): Promise<IActionState> {
       isAdmin,
     });
 
+    let newStatus = ticket.status;
+    if (isAdmin) {
+      newStatus = "answered";
+    } else if (ticket.status === "answered") {
+      newStatus = "in_progress";
+    }
+
     await Ticket.updateOne(
       { _id: ticketId },
       {
         $inc: { replyCount: 1 },
         $set: {
           lastReplyAt: new Date(),
-          ...(isAdmin
-            ? { status: "answered" }
-            : ticket.status === "answered"
-              ? { status: "in_progress" }
-              : {}),
+          status: newStatus,
         },
       },
     );
 
     revalidatePath(`/p-user/tickets/${ticketId}`);
-    revalidatePath("/tickets");
-    revalidatePath("/admin/tickets");
+    revalidatePath("/p-admin/tickets");
     revalidatePath(`/p-admin/tickets/${ticketId}`);
 
     return { success: true, message: "پاسخ با موفقیت ثبت شد" };
@@ -136,4 +138,3 @@ export async function createReply(formData: FormData): Promise<IActionState> {
     return { success: false, message: "خطا در ثبت پاسخ" };
   }
 }
-
