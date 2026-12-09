@@ -1070,6 +1070,7 @@ export interface IGetUserTicketsStats {
   totalCount: number;
   answeredCount: number;
   pendingCount: number;
+  closedCount: number;
 }
 
 export interface IGetProductsWithFilter {
