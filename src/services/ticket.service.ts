@@ -24,7 +24,12 @@ export const getUserTicketStats = async (): Promise<IGetUserTicketsStats> => {
       status: "answered",
     });
 
-    return { answeredCount, pendingCount, totalCount };
+    const closedCount = await Ticket.countDocuments({
+      user: session.user.id,
+      status: "closed",
+    });
+
+    return { answeredCount, pendingCount, totalCount, closedCount };
   } catch (error) {
     throw new Error(error?.message);
   }
