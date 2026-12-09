@@ -1,9 +1,8 @@
-import React from "react";
-import StatBox from "../../../modules/p-user/StatBox";
-import { RiArticleLine } from "react-icons/ri";
-import { FaFlagCheckered, FaRegStickyNote } from "react-icons/fa";
-import { VscError } from "react-icons/vsc";
 import { getUserTicketStats } from "@/services/ticket.service";
+import { FaFlagCheckered, FaRegStickyNote } from "react-icons/fa";
+import { RiArticleLine } from "react-icons/ri";
+import { VscError } from "react-icons/vsc";
+import StatBox from "../../../modules/p-user/StatBox";
 
 async function TicketsStats() {
   const { totalCount, answeredCount, pendingCount } =
