@@ -3,6 +3,8 @@ import Filters from "@/components/modules/p-user/Filters";
 import Title from "@/components/modules/p-user/Title";
 import TicketList from "@/components/templates/p-user/tickets/TicketList";
 import TicketsStats from "@/components/templates/p-user/tickets/TicketsStats";
+import { IPage } from "@/libs/types";
+import { getUserTickets } from "@/services/ticket.service";
 import { Metadata } from "next";
 import Link from "next/link";
 import React from "react";
@@ -19,13 +21,19 @@ export const metadata: Metadata = {
   },
 };
 
-function page() {
+async function page({ searchParams }: IPage) {
+  const { status } = await searchParams;
+  const tickets = await getUserTickets(status);
+
   return (
     <>
       <TicketsStats />
       <Container>
         <Title content="تیکت ها">
-          <Link href="/p-user/tickets/new" className="bg-amber-500 text-white flex items-center gap-x-2 px-4 py-2 rounded-md">
+          <Link
+            href="/p-user/tickets/new"
+            className="bg-amber-500 text-white flex items-center gap-x-2 px-4 py-2 rounded-md"
+          >
             <span>ایجاد تیکت جدید</span>
             <BsPlusCircle className="text-xl" />
           </Link>
@@ -33,12 +41,13 @@ function page() {
         <Filters
           items={[
             { id: 1, title: "همه", slug: "all" },
-            { id: 2, title: "در انتظار پاسخ", slug: "proccessing" },
+            { id: 2, title: "در انتظار پاسخ", slug: "in_progress" },
             { id: 3, title: "پاسخ داده شده", slug: "answered" },
+            { id: 5, title: "بسته", slug: "closed" },
           ]}
           slug="status"
         />
-        <TicketList />
+        <TicketList tickets={tickets} />
       </Container>
     </>
   );
