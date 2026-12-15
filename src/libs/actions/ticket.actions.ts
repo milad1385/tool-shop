@@ -49,7 +49,7 @@ export async function createTicket(formData: FormData): Promise<IActionState> {
       department,
       priority,
       creator: currentUser.user.id,
-      status: "open",
+      status: "in_progress",
       replyCount: 0,
     });
 
