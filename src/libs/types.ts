@@ -1253,3 +1253,25 @@ export interface IAddToBasketBtn {
   productId: string;
   sellerId: string;
 }
+
+export interface ITicket {
+  index?: number;
+  _id: string;
+  title: string;
+  message: string;
+  department: {
+    title?: string;
+    description?: string;
+  };
+  priority: number;
+  creator: string;
+  status: "open" | "in_progress" | "answered" | "closed";
+  replyCount: number;
+  lastReplyAt?: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+export interface ITicketList {
+  tickets: ITicket[];
+}
