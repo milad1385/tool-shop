@@ -1,7 +1,8 @@
 import { auth } from "@/auth";
 import connectToDB from "@/configs/db";
-import { IGetUserTicketsStats } from "@/libs/types";
+import { IGetUserTicketsStats, ITicket } from "@/libs/types";
 import Ticket from "@/models/Ticket";
+import { normalizeData } from "@/utils/helper";
 
 export const getUserTicketStats = async (): Promise<IGetUserTicketsStats> => {
   try {
@@ -30,6 +31,33 @@ export const getUserTicketStats = async (): Promise<IGetUserTicketsStats> => {
     });
 
     return { answeredCount, pendingCount, totalCount, closedCount };
+  } catch (error) {
+    throw new Error(error?.message);
+  }
+};
+
+export const getUserTickets = async (
+  status: string = "all",
+): Promise<ITicket[]> => {
+  try {
+    await connectToDB();
+    const session = await auth();
+    if (!session.user) {
+      throw new Error("Please login :)");
+    }
+
+    let filters: any = { creator: session.user.id };
+
+    if (status !== "all") {
+      filters.status = status;
+    }
+
+    const tickets = await Ticket.find(filters).populate(
+      "department",
+      "title description",
+    );
+
+    return normalizeData(tickets);
   } catch (error) {
     throw new Error(error?.message);
   }
