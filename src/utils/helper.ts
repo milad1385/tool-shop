@@ -4,6 +4,7 @@ import {
   IVerifyUser,
   StatusConfig,
   StatusType,
+  TicketStatusType,
   UserRoleEnums,
 } from "@/libs/types";
 import jwt from "jsonwebtoken";
@@ -365,3 +366,32 @@ export const findCheapestPriceBTWSellers = (sellers) => {
 export const getFinalPrice = (price: number, discount: number = 0) => {
   return price - (price * discount) / 100;
 };
+
+
+const ticketStatusMap: Record<TicketStatusType, StatusConfig> = {
+  answered: {
+    label: "پاسخ داده شده",
+    className: "bg-green-500 text-white",
+  },
+  in_progress: {
+    label: "در انتظار پاسخ",
+    className: "bg-yellow-500 text-white",
+  },
+  closed: {
+    label: "بسته شده",
+    className: "bg-red-500 text-white",
+  },
+  open: {
+    label: "باز",
+    className: "bg-green-500 text-white",
+  },
+};
+
+export function getTicketStatusConfig(status: TicketStatusType): StatusConfig {
+  return (
+    ticketStatusMap[status] ?? {
+      label: "نامشخص",
+      className: "bg-gray-400 text-white",
+    }
+  );
+}
