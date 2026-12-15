@@ -1105,6 +1105,7 @@ export interface IFindAllSellers {
 }
 
 export type StatusType = "accept" | "pending" | "reject";
+export type TicketStatusType = "answered" | "closed" | "in_progress" | "open";
 
 export interface StatusConfig {
   label: string;
