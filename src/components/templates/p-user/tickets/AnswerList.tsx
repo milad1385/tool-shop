@@ -1,8 +1,9 @@
+import { IAnswerList } from "@/libs/types";
 import AnswerBox from "./AnswerBox";
 import SendAnswerToTicket from "./SendAnswerToTicket";
 import TicketCloseStatus from "./TicketCloseStatus";
 
-function AnswerList({ messages }) {
+function AnswerList({ messages } : IAnswerList) {
   return (
     <>
       <div className="space-y-4">
