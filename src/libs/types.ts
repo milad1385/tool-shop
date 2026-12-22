@@ -1281,3 +1281,35 @@ export interface ISendAnswerToTicket {
   ticketId: string;
   isAdmin: boolean;
 }
+
+export interface ITicketDetails {
+  title: string;
+  message: string;
+  creator: {
+    fullname: string;
+    username: string;
+    _id: string;
+  };
+
+  department: {
+    title: string;
+  };
+
+  replies: IRepliesTicket[];
+  status: TicketStatusType;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+interface IRepliesTicket {
+  ticket: string;
+  message: string;
+  answerBy: {
+    fullname: string;
+    username: string;
+    _id: string;
+  };
+  isAdmin: boolean;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
