@@ -326,7 +326,7 @@ export interface IRecentProducts {
 export interface IAnswerBox {
   body?: string;
   creator?: string;
-  createdAt?: number;
+  createdAt?: number | Date;
   isFromUserPanel?: boolean;
 }
 
@@ -1283,6 +1283,7 @@ export interface ISendAnswerToTicket {
 }
 
 export interface ITicketDetails {
+  _id: string;
   title: string;
   message: string;
   creator: {
@@ -1302,6 +1303,7 @@ export interface ITicketDetails {
 }
 
 interface IRepliesTicket {
+  _id: string;
   ticket: string;
   message: string;
   answerBy: {
@@ -1312,4 +1314,8 @@ interface IRepliesTicket {
   isAdmin: boolean;
   createdAt?: Date;
   updatedAt?: Date;
+}
+
+export interface IAnswerList {
+  messages: ITicketDetails;
 }
