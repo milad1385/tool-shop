@@ -1,6 +1,6 @@
-import React from "react";
 import AnswerBox from "./AnswerBox";
 import SendAnswerToTicket from "./SendAnswerToTicket";
+import TicketCloseStatus from "./TicketCloseStatus";
 
 function AnswerList({ messages }) {
   return (
@@ -22,7 +22,11 @@ function AnswerList({ messages }) {
           />
         ))}
       </div>
-      <SendAnswerToTicket isAdmin={false} ticketId={messages._id} />
+      {messages.status !== "closed" ? (
+        <SendAnswerToTicket isAdmin={false} ticketId={messages._id} />
+      ) : (
+        <TicketCloseStatus />
+      )}
     </>
   );
 }
