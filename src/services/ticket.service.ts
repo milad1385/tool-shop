@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import connectToDB from "@/configs/db";
-import { IGetUserTicketsStats, ITicket } from "@/libs/types";
+import { IGetUserTicketsStats, ITicket, ITicketDetails } from "@/libs/types";
 import ReplyTicket from "@/models/ReplyTicket";
 import Ticket from "@/models/Ticket";
 import { normalizeData } from "@/utils/helper";
@@ -66,10 +66,12 @@ export const getUserTickets = async (
   }
 };
 
-export const getTicketDetails = async (ticketId: string) => {
+export const getTicketDetails = async (
+  ticketId: string,
+): Promise<ITicketDetails> => {
   try {
     if (!isValidObjectId(ticketId)) {
-      return false;
+      return null;
     }
 
     await connectToDB();
